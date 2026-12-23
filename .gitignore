@@ -1,0 +1,6 @@
+.DS_Store
+*.jpg
+*.JPG
+*.jpeg
+*.ORF
+.env*
