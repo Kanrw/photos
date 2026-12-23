@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
+  <title>Kanrw Photos</title>
+  <rect width="40" height="40" rx="9" fill="#101828"/>
+  <path d="M7 11v18m10-18L7 22m4-4 7 11m5 0V11h5a5 5 0 0 1 0 10h-5" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

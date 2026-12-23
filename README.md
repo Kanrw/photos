@@ -1,4 +1,4 @@
-# London & Beyond
+# Kanrw Photos
 
 [Browse the photographs](https://kanrw.github.io/photos/) by Kanrw.
 

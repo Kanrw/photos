@@ -3,39 +3,30 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="description" content="Photographs by Kanrw. City streets, the coast and the countryside, from London and beyond.">
-  <meta name="theme-color" content="#faf9f6">
-  <title>London &amp; Beyond — Kanrw</title>
-  <link rel="icon" href="camera.svg">
-  <link rel="stylesheet" href="style.css?v=3">
+  <meta name="description" content="Kanrw Photos — City, coast and nature photography.">
+  <meta name="theme-color" content="#ffffff">
+  <title>Kanrw Photos</title>
+  <link rel="icon" href="kp.svg">
+  <link rel="stylesheet" href="style.css?v=4">
   <script>try{document.documentElement.dataset.theme=localStorage.getItem('kanrw-theme')||'light'}catch{}</script>
   <script src="photos.js?v=3" defer></script>
-  <script src="gallery.js?v=3" defer></script>
+  <script src="gallery.js?v=4" defer></script>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="symbols">
     <symbol id="moon" viewBox="0 0 24 24"><path d="M21 13A9 9 0 0 1 11 3a9.1 9.1 0 1 0 10 10Z"/></symbol>
     <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.5 1.5m11.2 11.2 1.5 1.5m-14.2 0 1.5-1.5M17.6 6.4l1.5-1.5"/></symbol>
-    <symbol id="sortIcon" viewBox="0 0 24 24"><path d="M2 5h13M2 10h10M2 15h7M18 9v11m-4-4 4 4 4-4"/></symbol>
-    <symbol id="grid" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><rect x="2" y="2" width="9" height="9" rx="1"/><rect x="13" y="2" width="9" height="9" rx="1"/><rect x="2" y="13" width="9" height="9" rx="1"/><rect x="13" y="13" width="9" height="9" rx="1"/></g></symbol>
-    <symbol id="feed" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="13" rx="1"/><path d="M3 21h18"/></symbol>
+    <symbol id="sortIcon" viewBox="0 0 24 24"><path d="M1 7h16M1 10.5h12M1 14h8m10-4v8m-3.5-3.5L19 18l3.5-3.5"/></symbol>
+    <symbol id="feed" viewBox="0 0 24 24"><rect x="1" y="5" width="22" height="14" rx="3"/></symbol>
+    <symbol id="grid" viewBox="0 0 24 24"><rect x="1" y="5" width="22" height="14" rx="3"/><path d="M8.33 5v14m7.34-14v14M1 12h22"/></symbol>
+    <symbol id="folder" viewBox="0 0 24 24"><path d="M1.5 17V6.5a2 2 0 0 1 2-2h4l3 1.7h10a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-17a2 2 0 0 1-2-2ZM2 9.5h20"/></symbol>
+    <symbol id="magnifier" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m15.6 15.6 5.6 5.6"/></symbol>
     <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
     <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
   </svg>
   <header>
-    <a class="brand" href="./index.html"><img src="camera.svg" width="35" height="26" alt="">Kanrw</a>
-    <div class="links">
-      <button id="theme" aria-label="Dark mode" aria-pressed="false"><svg><use href="#moon"/></svg></button>
-    </div>
-  </header>
-  <main>
-    <div class="intro">
-      <h1>London <em>&amp; Beyond</em></h1>
-      <span class="years">2025 <i></i> 2026</span>
-    </div>
-    <div class="toolbar">
-      <nav aria-label="Collections" id="filters"></nav>
-      <div class="modes" role="group" aria-label="Display">
+    <h1><a class="brand" href="./" aria-label="Kanrw Photos" title="Kanrw Photos">kanrw.github.io</a></h1>
+    <nav class="modes" aria-label="Gallery tools">
         <div class="sort-wrap">
           <button id="sorting" title="Sort photographs" aria-label="Sort photographs" aria-controls="choices" aria-expanded="false"><svg><use href="#sortIcon"/></svg></button>
           <div id="choices" hidden>
@@ -47,15 +38,28 @@
             <button data-key="ratio">Aspect ratio</button>
           </div>
         </div>
-        <button aria-label="Grid view" title="Grid view" aria-pressed="true" data-mode="grid"><svg><use href="#grid"/></svg></button>
         <button aria-label="Detail view" title="Detail view" aria-pressed="false" data-mode="feed"><svg><use href="#feed"/></svg></button>
-      </div>
+        <button aria-label="Grid view" title="Grid view" aria-pressed="true" data-mode="grid"><svg><use href="#grid"/></svg></button>
+        <div class="folder-wrap">
+          <button id="collections" aria-label="Collections" title="Collections" aria-controls="albums" aria-expanded="false"><svg><use href="#folder"/></svg></button>
+          <div id="albums" hidden>
+            <div id="filters" role="group" aria-label="Categories"></div>
+            <div id="tagline" hidden><select id="tags" aria-label="Filter by tag"></select></div>
+          </div>
+        </div>
+        <button id="find" title="Search" aria-label="Search" aria-controls="findbar" aria-expanded="false"><svg><use href="#magnifier"/></svg></button>
+    </nav>
+  </header>
+  <main>
+    <div id="findbar" role="search" hidden>
+      <input id="query" type="search" aria-label="Search photos" placeholder="Search photos, tags, dates…" autocomplete="off">
+      <button id="endsearch" aria-label="Close search"><svg><use href="#close"/></svg></button>
     </div>
-    <div id="tagline" hidden><select id="tags" aria-label="Filter by tag"></select></div>
+    <div id="selection" hidden><button id="reset" title="Clear filters"><span></span><svg><use href="#close"/></svg></button></div>
     <section id="gallery" aria-label="Photos"></section>
     <noscript>Please enable JavaScript to view the photographs.</noscript>
   </main>
-  <footer><small>© Kanrw</small><button id="top">Back to top <svg><use href="#arrow"/></svg></button></footer>
+  <footer><small>© Kanrw Photos</small><button id="theme" aria-label="Dark mode" title="Dark mode" aria-pressed="false"><svg><use href="#moon"/></svg></button><button id="top">Back to top <svg><use href="#arrow"/></svg></button></footer>
   <dialog id="viewer" aria-labelledby="current-title">
     <div class="viewer-bar">
       <span id="position" aria-live="polite"></span>

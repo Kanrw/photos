@@ -8,9 +8,10 @@ const groups = ['all','city','coast','nature'];
 const formatDate = new Intl.DateTimeFormat('en-GB', {day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
 function theme(dark){
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  $('#theme').title=dark?'Light mode':'Dark mode';
   $('#theme use').setAttribute('href',dark ? '#sun':'#moon');
   $('#theme').setAttribute('aria-pressed',dark);
-  $('meta[name="theme-color"]').content = dark ? '#171716':'#faf9f6';
+  $('meta[name="theme-color"]').content = dark ? '#171716':'#ffffff';
 }
 theme(document.documentElement.dataset.theme === 'dark');
 $('#theme').onclick = ()=>{
@@ -18,9 +19,6 @@ $('#theme').onclick = ()=>{
   try{localStorage.setItem('kanrw-theme',document.documentElement.dataset.theme)}catch{}
 };
 const escapeText = value=>String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
-const years=photographs.map(p=>p.date?.slice(0,4)).filter(Boolean).sort();
-if(years.length) $('.years').textContent=years[0];
-if(years.length && years[0]!==years[years.length-1]) $('.years').append(document.createElement('i'), years[years.length-1]);
 let sortKey='uploaded', direction='desc', tagFilter='';
 const labels={taken:'Taken at', uploaded:'Uploaded', ratio:'Aspect ratio'};
 try {
@@ -55,6 +53,28 @@ function compare(a,b){
   if(x===null || y===null) return Number(x===null)-Number(y===null);
   return direction==='asc'?x-y:y-x;
 }
+const folders=$('#collections'), albums=$('#albums'), query=$('#query'), find=$('#find');
+function folderMenu(open){
+  albums.hidden=!open;
+  folders.setAttribute('aria-expanded',open);
+}
+function search(open){
+  $('#findbar').hidden=!open;
+  find.setAttribute('aria-expanded',open);
+  if(open) query.focus();
+  else {query.value='';render();find.focus({preventScroll:true})}
+}
+function resetFilters(){group='all';tagFilter='';query.value=''}
+$('.brand').onclick=e=>{
+  e.preventDefault();resetFilters();mode='grid';
+  $('#findbar').hidden=true;find.setAttribute('aria-expanded','false');
+  render();window.scrollTo(0,0);
+};
+$('#reset').onclick=()=>{resetFilters();render()};
+folders.onclick=()=>folderMenu(albums.hidden);
+find.onclick=()=>search($('#findbar').hidden);
+$('#endsearch').onclick=()=>search(false);
+query.oninput=()=>render();
 sorting.onclick=()=>menu(choices.hidden);
 choices.onclick=e=>{
   const btn=e.target.closest('button');
@@ -64,9 +84,16 @@ choices.onclick=e=>{
   try{localStorage.setItem('kanrw-sort',JSON.stringify({key:sortKey,order:direction}))}catch{}
   updateSort();render();menu(false);sorting.focus({preventScroll:true});
 };
-document.addEventListener('click',e=>{if(!e.target.closest('.sort-wrap'))menu(false)});
-document.addEventListener('focusin',e=>{if(!e.target.closest('.sort-wrap'))menu(false)});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!choices.hidden){menu(false);sorting.focus()}});
+for(const event of ['click','focusin']) document.addEventListener(event,e=>{
+  if(!e.target.closest('.sort-wrap'))menu(false);
+  if(!e.target.closest('.folder-wrap'))folderMenu(false);
+});
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Escape'||viewer.open)return;
+  if(!choices.hidden){menu(false);sorting.focus()}
+  else if(!albums.hidden){folderMenu(false);folders.focus()}
+  else if(!$('#findbar').hidden)search(false);
+});
 updateSort();
 const tagSelect=$('#tags');
 function updateTags(){
@@ -77,7 +104,7 @@ function updateTags(){
   tagSelect.replaceChildren(new Option('All tags',''),...names.map(t=>new Option('#'+t,t)));
   tagSelect.value=tagFilter;
 }
-tagSelect.onchange=()=>{tagFilter=tagSelect.value;render()};
+tagSelect.onchange=()=>{tagFilter=tagSelect.value;folderMenu(false);render()};
 function describe(p, detail=false){
   const data=[[p.mm,' mm',''],[p.aperture,'','ƒ/'],[p.shutter,' s',''],[p.iso,'','ISO ']]
     .filter(([v])=>v).map(([v,unit,prefix])=>'<span>'+prefix+escapeText(v)+unit+'</span>').join('');
@@ -113,17 +140,27 @@ function rows(){
 }
 function render(){
   updateTags();
-  active=photographs.filter(p=>(group==='all'||p.group===group)&&(!tagFilter||p.tags?.includes(tagFilter))).sort(compare);
+  const terms=query.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  active=photographs.filter(p=>{
+    if((group!=='all'&&p.group!==group)||(tagFilter&&!p.tags?.includes(tagFilter)))return false;
+    if(!terms.length)return true;
+    const text=[p.title,p.alt,p.date,p.group,p.model,p.lens,p.note,...(p.tags||[])].join(' ').toLowerCase();
+    return terms.every(t=>text.includes(t));
+  }).sort(compare);
+  const label=[group==='all'?'':group[0].toUpperCase()+group.slice(1),tagFilter?'#'+tagFilter:''].filter(Boolean).join(' · ');
+  folders.classList.toggle('active',Boolean(label));
+  $('#selection').hidden=!label;
+  $('#reset span').textContent=label+' ('+active.length+')';
   for (const item of filters.children) item.setAttribute('aria-pressed',item.dataset.group===group);
   for (const item of document.querySelectorAll('[data-mode]')) item.setAttribute('aria-pressed',item.dataset.mode===mode);
-  if(!active.length){gallery.textContent='No photographs in this collection.';return}
+  if(!active.length){gallery.textContent=terms.length?'No matching photographs.':'No photographs in this collection.';return}
   gallery.innerHTML=mode==='grid'?rows():active.map((p,i)=>`<article>${tile(p,i)}<div>${describe(p)}</div></article>`).join('');
 }
 for(const tag of groups){
   const btn=document.createElement('button');
   btn.dataset.group=tag;
   btn.innerHTML=tag[0].toUpperCase()+tag.slice(1)+'<sup>'+photographs.filter(p=>tag==='all'||p.group===tag).length+'</sup>';
-  btn.onclick=()=>{group=tag;tagFilter='';render()};
+  btn.onclick=()=>{group=tag;tagFilter='';folderMenu(false);render()};
   filters.append(btn);
 }
 for(const item of document.querySelectorAll('[data-mode]')) item.onclick=()=>{mode=item.dataset.mode;render()};
@@ -143,17 +180,17 @@ function show(i){
   thumb.src='images/'+p.id+'-s.webp';
   $('.frame').replaceChildren(thumb,full);
   full.onload=()=>thumb.remove();
-  document.title=p.title+' — Kanrw';
+  document.title=p.title+' — Kanrw Photos';
   if(!viewer.open) viewer.showModal();
 }
 function fromUrl(){
   const id=location.hash.slice(1);
-  if(!active.some(p=>p.id===id) && photographs.some(p=>p.id===id)){group='all';tagFilter='';render()}
+  if(!active.some(p=>p.id===id) && photographs.some(p=>p.id===id)){resetFilters();render()}
   const index=active.findIndex(p=>p.id===id);
   if(index>=0) show(index);
   else{
     viewer.close();
-    document.title='London & Beyond — Kanrw';
+    document.title='Kanrw Photos';
     openedHere=false;
   }
 }
@@ -173,7 +210,7 @@ function useTag(e){
     history.replaceState(null,'',location.pathname+location.search);
     fromUrl();
   }
-  render();$('#tagline').scrollIntoView({block:'center'});
+  render();window.scrollTo(0,0);
 }
 $('#info').onclick=useTag;
 gallery.onclick=e=>{
