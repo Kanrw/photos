@@ -17,18 +17,25 @@ $('#theme').onclick = ()=>{
   theme(document.documentElement.dataset.theme !== 'dark');
   try{localStorage.setItem('kanrw-theme',document.documentElement.dataset.theme)}catch{}
 };
+const escapeText = value=>String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const years=photographs.map(p=>p.date?.slice(0,4)).filter(Boolean).sort();
+if(years.length) $('.years').textContent=years[0];
+if(years.length && years[0]!==years.at(-1)) $('.years').append(document.createElement('i'), years.at(-1));
 function describe(p, detail=false){
-  return `<div><h2 ${detail?'id="current-title"':''}>${p.title}</h2>
-    <time datetime="${p.date}">${formatDate.format(new Date(p.date))}</time></div>
-    <div><div class="settings"><span>${p.mm} mm</span><span>ƒ/${p.aperture}</span><span>${p.shutter} s</span><span>ISO ${p.iso}</span></div>
-    <div class="gear">${p.model}${p.lens?' · '+p.lens:''}</div></div>`;
+  const data=[[p.mm,' mm',''],[p.aperture,'','ƒ/'],[p.shutter,' s',''],[p.iso,'','ISO ']]
+    .filter(([v])=>v).map(([v,unit,prefix])=>'<span>'+prefix+escapeText(v)+unit+'</span>').join('');
+  const gear=[p.model,p.lens].filter(Boolean).map(escapeText).join(' · ');
+  const time=p.date?'<time datetime="'+escapeText(p.date)+'">'+formatDate.format(new Date(p.date))+'</time>':'';
+  const info=(data?'<div class="settings">'+data+'</div>':'')+(gear?'<div class="gear">'+gear+'</div>':'');
+  return `<div><h2 ${detail?'id="current-title"':''}>${escapeText(p.title)}</h2>
+    ${time}</div><div>${info}</div>`;
 }
 function tile(p,i){
   const small = mode === 'grid';
-  return `<button class="tile" style="--r:${p.w/p.h}" data-index="${i}" aria-label="View ${p.title}">
-    <img alt="${p.alt}" width="${p.w}" height="${p.h}" src="images/${p.id}${small?'-s':''}.webp"
+  return `<button class="tile" style="--r:${p.w/p.h}" data-index="${i}" aria-label="View ${escapeText(p.title)}">
+    <img alt="${escapeText(p.alt)}" width="${p.w}" height="${p.h}" src="images/${p.id}${small?'-s':''}.webp"
       loading="${i<(small?3:1)?'eager':'lazy'}" decoding="async" ${i===0?'fetchpriority="high"':''}>
-    ${small?'<span class="caption">'+p.title+'</span>':''}</button>`;
+    ${small?'<span class="caption">'+escapeText(p.title)+'</span>':''}</button>`;
 }
 // Flex weights match the original aspect ratios, so each row fits without cropping.
 function rows(){
