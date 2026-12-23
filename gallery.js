@@ -20,15 +20,75 @@ $('#theme').onclick = ()=>{
 const escapeText = value=>String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const years=photographs.map(p=>p.date?.slice(0,4)).filter(Boolean).sort();
 if(years.length) $('.years').textContent=years[0];
-if(years.length && years[0]!==years.at(-1)) $('.years').append(document.createElement('i'), years.at(-1));
+if(years.length && years[0]!==years[years.length-1]) $('.years').append(document.createElement('i'), years[years.length-1]);
+let sortKey='uploaded', direction='desc', tagFilter='';
+const labels={taken:'Taken at', uploaded:'Uploaded', ratio:'Aspect ratio'};
+try {
+  const settings=JSON.parse(localStorage.getItem('kanrw-sort'));
+  if(settings && Object.keys(labels).includes(settings.key) && ['asc','desc'].includes(settings.order)){
+    sortKey=settings.key;
+    direction=settings.order;
+  }
+}catch{}
+const choices=$('#choices'), sorting=$('#sorting');
+function menu(open){
+  choices.hidden=!open;
+  sorting.setAttribute('aria-expanded',open);
+}
+function updateSort(){
+  const names=sortKey==='ratio'?['Widest first','Tallest first']:['Newest first','Oldest first'];
+  choices.querySelectorAll('[data-order]').forEach((button,i)=>{
+    button.textContent=names[i];
+    button.setAttribute('aria-pressed',direction===button.dataset.order);
+  });
+  choices.querySelectorAll('[data-key]').forEach(b=>b.setAttribute('aria-pressed',sortKey===b.dataset.key));
+  sorting.title=labels[sortKey]+' · '+names[direction==='asc'?1:0];
+  sorting.setAttribute('aria-label','Sort photographs · '+sorting.title);
+}
+function sortedValue(p){
+  if(sortKey==='ratio') return p.w/p.h;
+  if(sortKey==='uploaded') return p.uploaded ? Date.parse(p.uploaded) : null;
+  return p.date ? Date.parse(p.date)+(p.dayOrder||0) : null;
+}
+function compare(a,b){
+  const x=sortedValue(a),y=sortedValue(b);
+  if(x===null || y===null) return Number(x===null)-Number(y===null);
+  return direction==='asc'?x-y:y-x;
+}
+sorting.onclick=()=>menu(choices.hidden);
+choices.onclick=e=>{
+  const btn=e.target.closest('button');
+  if(!btn)return;
+  if(btn.dataset.key) sortKey=btn.dataset.key;
+  else direction=btn.dataset.order;
+  try{localStorage.setItem('kanrw-sort',JSON.stringify({key:sortKey,order:direction}))}catch{}
+  updateSort();render();menu(false);sorting.focus({preventScroll:true});
+};
+document.addEventListener('click',e=>{if(!e.target.closest('.sort-wrap'))menu(false)});
+document.addEventListener('focusin',e=>{if(!e.target.closest('.sort-wrap'))menu(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!choices.hidden){menu(false);sorting.focus()}});
+updateSort();
+const tagSelect=$('#tags');
+function updateTags(){
+  const available=photographs.filter(p=>group==='all'||p.group===group);
+  const names=[...new Set(available.flatMap(p=>p.tags||[]))].sort((a,b)=>a.localeCompare(b));
+  if(!names.includes(tagFilter)) tagFilter='';
+  $('#tagline').hidden=!names.length;
+  tagSelect.replaceChildren(new Option('All tags',''),...names.map(t=>new Option('#'+t,t)));
+  tagSelect.value=tagFilter;
+}
+tagSelect.onchange=()=>{tagFilter=tagSelect.value;render()};
 function describe(p, detail=false){
   const data=[[p.mm,' mm',''],[p.aperture,'','ƒ/'],[p.shutter,' s',''],[p.iso,'','ISO ']]
     .filter(([v])=>v).map(([v,unit,prefix])=>'<span>'+prefix+escapeText(v)+unit+'</span>').join('');
   const gear=[p.model,p.lens].filter(Boolean).map(escapeText).join(' · ');
   const time=p.date?'<time datetime="'+escapeText(p.date)+'">'+formatDate.format(new Date(p.date))+'</time>':'';
   const info=(data?'<div class="settings">'+data+'</div>':'')+(gear?'<div class="gear">'+gear+'</div>':'');
+  const tags=p.tags?.length?'<div class="photo-tags">'+p.tags.map(t=>'<button data-tag="'+escapeText(t)+'">#'+escapeText(t)+'</button>').join('')+'</div>':'';
+  let note=p.note?'<div class="note">'+escapeText(p.note)+'</div>':'';
+  if(note && (p.note.length>150 || p.note.split('\n').length>4)) note='<details><summary>Read note</summary>'+note+'</details>';
   return `<div><h2 ${detail?'id="current-title"':''}>${escapeText(p.title)}</h2>
-    ${time}</div><div>${info}</div>`;
+    ${time}${tags}${note}</div><div>${info}</div>`;
 }
 function tile(p,i){
   const small = mode === 'grid';
@@ -52,16 +112,18 @@ function rows(){
   return result.join('');
 }
 function render(){
-  active=photographs.filter(p=>group==='all'||p.group===group);
+  updateTags();
+  active=photographs.filter(p=>(group==='all'||p.group===group)&&(!tagFilter||p.tags?.includes(tagFilter))).sort(compare);
   for (const item of filters.children) item.setAttribute('aria-pressed',item.dataset.group===group);
   for (const item of document.querySelectorAll('[data-mode]')) item.setAttribute('aria-pressed',item.dataset.mode===mode);
+  if(!active.length){gallery.textContent='No photographs in this collection.';return}
   gallery.innerHTML=mode==='grid'?rows():active.map((p,i)=>`<article>${tile(p,i)}<div>${describe(p)}</div></article>`).join('');
 }
 for(const tag of groups){
   const btn=document.createElement('button');
   btn.dataset.group=tag;
   btn.innerHTML=tag[0].toUpperCase()+tag.slice(1)+'<sup>'+photographs.filter(p=>tag==='all'||p.group===tag).length+'</sup>';
-  btn.onclick=()=>{group=tag;render()};
+  btn.onclick=()=>{group=tag;tagFilter='';render()};
   filters.append(btn);
 }
 for(const item of document.querySelectorAll('[data-mode]')) item.onclick=()=>{mode=item.dataset.mode;render()};
@@ -72,6 +134,7 @@ function show(i){
   const p=active[current];
   $('#position').textContent=String(current+1).padStart(2,'0')+' / '+active.length;
   $('#info').innerHTML=describe(p,true);
+  $('#info').scrollTop=0;
   const full=new Image();
   full.alt=p.alt;
   full.src='images/'+p.id+'.webp';
@@ -85,7 +148,7 @@ function show(i){
 }
 function fromUrl(){
   const id=location.hash.slice(1);
-  if(!active.some(p=>p.id===id) && photographs.some(p=>p.id===id)){group='all';render()}
+  if(!active.some(p=>p.id===id) && photographs.some(p=>p.id===id)){group='all';tagFilter='';render()}
   const index=active.findIndex(p=>p.id===id);
   if(index>=0) show(index);
   else{
@@ -102,7 +165,19 @@ function step(n){
   show(current+n);
   history.replaceState(null,'','#'+active[current].id);
 }
+function useTag(e){
+  const btn=e.target.closest('[data-tag]');
+  if(!btn)return;
+  tagFilter=btn.dataset.tag;
+  if(viewer.open){
+    history.replaceState(null,'',location.pathname+location.search);
+    fromUrl();
+  }
+  render();$('#tagline').scrollIntoView({block:'center'});
+}
+$('#info').onclick=useTag;
 gallery.onclick=e=>{
+  if(e.target.closest('[data-tag]'))return useTag(e);
   const item=e.target.closest('.tile');
   if(!item) return;
   openedHere=true;

@@ -1,13 +1,11 @@
 # London & Beyond
 
-[Browse the photographs](https://kanrw.github.io/photos/) by Kanrw, 2025–2026.
+[Browse the photographs](https://kanrw.github.io/photos/) by Kanrw.
 
-This static gallery runs on GitHub Pages from the root of the main branch. Open `index.html` directly to preview it offline. The site uses local fonts and images, with no database, analytics, or external scripts.
+GitHub Pages serves the root of the main branch. The site uses local fonts and images with no analytics or external scripts. The private editing tool and working copies stay on the photographer's Mac.
 
-## Editing the collection
+The default order is most recently uploaded first. Photographs uploaded together retain their sequence. Visitors can also sort by capture date or aspect ratio, in either direction. If capture dates are missing, those photographs appear last. The browser remembers the visitor's choice.
 
-The order in `photos.js` controls the gallery. Use one record per photograph with a unique lowercase slug, a title, descriptive alt text, and a group (`city`, `coast`, or `nature`). The width and height describe the large image. Dates use YYYY-MM-DD. Leave the lens field empty if unknown.
-
-Export two sRGB WebP files with the same proportions. Use `images/slug-s.webp` for the thumbnail (860 px maximum edge) and `images/slug.webp` for the larger version (up to 2400 px). Strip embedded metadata before publishing. Only add images intended for public viewing. Removing a record from the gallery does not remove files from Git history.
+Each entry in `photos.js` has a stable ID. Its images are `images/<id>.webp` and `images/<id>-s.webp`. A camera's capture time is represented by a calendar date and an optional order within that day. The upload date records the initial publishing batch. Labels and multiline notes are public plain text. Removing a photo from the current site does not erase Git history.
 
 Photographs © Kanrw. All rights reserved.

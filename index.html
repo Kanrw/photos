@@ -7,15 +7,16 @@
   <meta name="theme-color" content="#faf9f6">
   <title>London &amp; Beyond — Kanrw</title>
   <link rel="icon" href="camera.svg">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=3">
   <script>try{document.documentElement.dataset.theme=localStorage.getItem('kanrw-theme')||'light'}catch{}</script>
-  <script src="photos.js?v=42" defer></script>
-  <script src="gallery.js?v=2" defer></script>
+  <script src="photos.js?v=3" defer></script>
+  <script src="gallery.js?v=3" defer></script>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="symbols">
     <symbol id="moon" viewBox="0 0 24 24"><path d="M21 13A9 9 0 0 1 11 3a9.1 9.1 0 1 0 10 10Z"/></symbol>
     <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.5 1.5m11.2 11.2 1.5 1.5m-14.2 0 1.5-1.5M17.6 6.4l1.5-1.5"/></symbol>
+    <symbol id="sortIcon" viewBox="0 0 24 24"><path d="M2 5h13M2 10h10M2 15h7M18 9v11m-4-4 4 4 4-4"/></symbol>
     <symbol id="grid" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><rect x="2" y="2" width="9" height="9" rx="1"/><rect x="13" y="2" width="9" height="9" rx="1"/><rect x="2" y="13" width="9" height="9" rx="1"/><rect x="13" y="13" width="9" height="9" rx="1"/></g></symbol>
     <symbol id="feed" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="13" rx="1"/><path d="M3 21h18"/></symbol>
     <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
@@ -35,10 +36,22 @@
     <div class="toolbar">
       <nav aria-label="Collections" id="filters"></nav>
       <div class="modes" role="group" aria-label="Display">
+        <div class="sort-wrap">
+          <button id="sorting" title="Sort photographs" aria-label="Sort photographs" aria-controls="choices" aria-expanded="false"><svg><use href="#sortIcon"/></svg></button>
+          <div id="choices" hidden>
+            <button data-order="desc">Newest first</button>
+            <button data-order="asc">Oldest first</button>
+            <hr>
+            <button data-key="taken">Taken at</button>
+            <button data-key="uploaded">Uploaded</button>
+            <button data-key="ratio">Aspect ratio</button>
+          </div>
+        </div>
         <button aria-label="Grid view" title="Grid view" aria-pressed="true" data-mode="grid"><svg><use href="#grid"/></svg></button>
         <button aria-label="Detail view" title="Detail view" aria-pressed="false" data-mode="feed"><svg><use href="#feed"/></svg></button>
       </div>
     </div>
+    <div id="tagline" hidden><select id="tags" aria-label="Filter by tag"></select></div>
     <section id="gallery" aria-label="Photos"></section>
     <noscript>Please enable JavaScript to view the photographs.</noscript>
   </main>
