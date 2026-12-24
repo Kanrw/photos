@@ -1,4 +1,7 @@
 const photographs = [
+  {"id":"frame-b4a07c6cb62f00ff39d0","group":"city","title":"盐田港","alt":"盐田港","w":2400,"h":1021,"uploaded":"2026-12-24T07:08:06.202+00:00"},
+  {"id":"frame-9c57aedc4db2fcb6d83c","group":"nature","title":"山顶","alt":"山顶","w":1440,"h":1080,"uploaded":"2026-12-24T07:08:06.202+00:00"},
+  {"id":"frame-e4cf849ecf3a8812a474","group":"nature","title":"萤火虫之夜","alt":"萤火虫之夜","w":1998,"h":1080,"uploaded":"2026-12-24T07:08:06.202+00:00"},
   {"id":"window-seats","title":"Window Seats","alt":"Sunlit seats by the ferry windows","group":"coast","w":2400,"h":1021,"model":"OM-5","date":"2026-01-13","aperture":"4","iso":800,"shutter":"1/400","mm":"15","uploaded":"2026-12-23T09:24:16+08:00","dayOrder":1},
   {"id":"chalk-water","title":"Chalk & Water","alt":"A white chalk stack in pale green water","group":"coast","w":1080,"h":1440,"model":"OM-5","date":"2026-07-16","aperture":"5.6","iso":200,"shutter":"1/1000","mm":"33","uploaded":"2026-12-23T09:24:16+08:00"},
   {"id":"the-curve","title":"The Curve","alt":"Monochrome view of the sweeping balconies at the Barbican","group":"city","w":1440,"h":1080,"model":"OM-5","lens":"OLYMPUS M.12-45mm F4.0","date":"2025-11-26","aperture":"4","iso":800,"shutter":"1/8000","mm":"12","uploaded":"2026-12-23T09:24:16+08:00","dayOrder":7},
