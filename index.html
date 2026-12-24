@@ -9,10 +9,10 @@
   <link rel="icon" type="image/png" sizes="32x32" href="./frame-32.png">
   <link rel="icon" type="image/svg+xml" sizes="any" href="./frame.svg">
   <link rel="canonical" href="https://kanrw.github.io/photos/">
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=6">
   <script>try{document.documentElement.dataset.theme=localStorage.getItem('kanrw-theme')||'light'}catch{}</script>
-  <script src="photos.js?v=199876533003128" defer></script>
-  <script src="gallery.js?v=4" defer></script>
+  <script src="photos.js?v=276557684343501" defer></script>
+  <script src="gallery.js?v=6" defer></script>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="symbols">
@@ -43,10 +43,9 @@
         <button aria-label="Detail view" title="Detail view" aria-pressed="false" data-mode="feed"><svg><use href="#feed"/></svg></button>
         <button aria-label="Grid view" title="Grid view" aria-pressed="true" data-mode="grid"><svg><use href="#grid"/></svg></button>
         <div class="folder-wrap">
-          <button id="collections" aria-label="Collections" title="Collections" aria-controls="albums" aria-expanded="false"><svg><use href="#folder"/></svg></button>
+          <button id="collections" aria-label="Tags" title="Tags" aria-controls="albums" aria-expanded="false"><svg><use href="#folder"/></svg></button>
           <div id="albums" hidden>
-            <div id="filters" role="group" aria-label="Categories"></div>
-            <div id="tagline" hidden><select id="tags" aria-label="Filter by tag"></select></div>
+            <div id="filters" role="group" aria-label="Filter by tag"></div>
           </div>
         </div>
         <button id="find" title="Search" aria-label="Search" aria-controls="findbar" aria-expanded="false"><svg><use href="#magnifier"/></svg></button>

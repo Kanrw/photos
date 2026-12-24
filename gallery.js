@@ -3,8 +3,7 @@ const $ = selector => document.querySelector(selector);
 const viewer = $('#viewer'), gallery = $('#gallery'), filters = $('#filters');
 const media = matchMedia('(max-width:650px)');
 const tablet = matchMedia('(max-width:960px)');
-let group = 'all', mode = 'grid', active = photographs, current = 0, openedHere = false;
-const groups = ['all','city','coast','nature'];
+let mode = 'grid', active = photographs, current = 0, openedHere = false;
 const formatDate = new Intl.DateTimeFormat('en-GB', {day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
 function theme(dark){
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
@@ -64,7 +63,7 @@ function search(open){
   if(open) query.focus();
   else {query.value='';render();find.focus({preventScroll:true})}
 }
-function resetFilters(){group='all';tagFilter='';query.value=''}
+function resetFilters(){tagFilter='';query.value=''}
 $('.brand').onclick=e=>{
   e.preventDefault();resetFilters();mode='grid';
   $('#findbar').hidden=true;find.setAttribute('aria-expanded','false');
@@ -95,16 +94,15 @@ document.addEventListener('keydown',e=>{
   else if(!$('#findbar').hidden)search(false);
 });
 updateSort();
-const tagSelect=$('#tags');
-function updateTags(){
-  const available=photographs.filter(p=>group==='all'||p.group===group);
-  const names=[...new Set(available.flatMap(p=>p.tags||[]))].sort((a,b)=>a.localeCompare(b));
-  if(!names.includes(tagFilter)) tagFilter='';
-  $('#tagline').hidden=!names.length;
-  tagSelect.replaceChildren(new Option('All tags',''),...names.map(t=>new Option('#'+t,t)));
-  tagSelect.value=tagFilter;
+const tagKey=t=>t.normalize('NFC').toLowerCase();
+const tags=new Map();
+for(const p of photographs){
+  for(const tag of p.tags||[]){
+    const key=tagKey(tag);
+    if(!tags.has(key))tags.set(key,{name:tag,count:0});
+    tags.get(key).count++;
+  }
 }
-tagSelect.onchange=()=>{tagFilter=tagSelect.value;folderMenu(false);render()};
 function describe(p, detail=false){
   const data=[[p.mm,' mm',''],[p.aperture,'','ƒ/'],[p.shutter,' s',''],[p.iso,'','ISO ']]
     .filter(([v])=>v).map(([v,unit,prefix])=>'<span>'+prefix+escapeText(v)+unit+'</span>').join('');
@@ -139,28 +137,30 @@ function rows(){
   return result.join('');
 }
 function render(){
-  updateTags();
   const terms=query.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
   active=photographs.filter(p=>{
-    if((group!=='all'&&p.group!==group)||(tagFilter&&!p.tags?.includes(tagFilter)))return false;
+    if(tagFilter&&!p.tags?.some(t=>tagKey(t)===tagFilter))return false;
     if(!terms.length)return true;
-    const text=[p.title,p.alt,p.date,p.group,p.model,p.lens,p.note,...(p.tags||[])].join(' ').toLowerCase();
+    const text=[p.title,p.alt,p.date,p.model,p.lens,p.note,...(p.tags||[])].join(' ').toLowerCase();
     return terms.every(t=>text.includes(t));
   }).sort(compare);
-  const label=[group==='all'?'':group[0].toUpperCase()+group.slice(1),tagFilter?'#'+tagFilter:''].filter(Boolean).join(' · ');
+  const label=tagFilter?'#'+tags.get(tagFilter).name:'';
   folders.classList.toggle('active',Boolean(label));
   $('#selection').hidden=!label;
   $('#reset span').textContent=label+' ('+active.length+')';
-  for (const item of filters.children) item.setAttribute('aria-pressed',item.dataset.group===group);
+  for (const item of filters.children) item.setAttribute('aria-pressed',item.dataset.tag===tagFilter);
   for (const item of document.querySelectorAll('[data-mode]')) item.setAttribute('aria-pressed',item.dataset.mode===mode);
   if(!active.length){gallery.textContent=terms.length?'No matching photographs.':'No photographs in this collection.';return}
   gallery.innerHTML=mode==='grid'?rows():active.map((p,i)=>`<article>${tile(p,i)}<div>${describe(p)}</div></article>`).join('');
 }
-for(const tag of groups){
-  const btn=document.createElement('button');
-  btn.dataset.group=tag;
-  btn.innerHTML=tag[0].toUpperCase()+tag.slice(1)+'<sup>'+photographs.filter(p=>tag==='all'||p.group===tag).length+'</sup>';
-  btn.onclick=()=>{group=tag;tagFilter='';folderMenu(false);render()};
+const choicesByTag=[...tags].sort((a,b)=>a[1].name.localeCompare(b[1].name));
+for(const [key,{name,count}] of [['',{name:'All',count:photographs.length}],...choicesByTag]){
+  const btn=document.createElement('button'),total=document.createElement('sup');
+  btn.dataset.tag=key;
+  btn.textContent=key?'#'+name:name;
+  total.textContent=count;
+  btn.append(total);
+  btn.onclick=()=>{tagFilter=key;folderMenu(false);render();folders.focus({preventScroll:true})};
   filters.append(btn);
 }
 for(const item of document.querySelectorAll('[data-mode]')) item.onclick=()=>{mode=item.dataset.mode;render()};
@@ -205,7 +205,7 @@ function step(n){
 function useTag(e){
   const btn=e.target.closest('[data-tag]');
   if(!btn)return;
-  tagFilter=btn.dataset.tag;
+  tagFilter=tagKey(btn.dataset.tag);
   if(viewer.open){
     history.replaceState(null,'',location.pathname+location.search);
     fromUrl();

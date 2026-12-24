@@ -26,7 +26,9 @@ h1{font:inherit;margin:0;white-space:nowrap}
 #choices button[aria-pressed=true]:before,#filters button[aria-pressed=true]:before{content:'✓'}
 #choices hr{border:0;border-top:1px solid var(--line);margin:5px 0}
 #filters sup{margin-left:auto;color:var(--soft);font-size:12px}
-#tags{width:100%;max-width:min(244px,70vw);background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:8px;font:inherit;padding:8px}
+#albums{width:max-content;max-width:min(310px,100%);max-height:65vh;overflow:auto}
+#filters button{text-align:left;overflow-wrap:anywhere}
+#filters button:before{flex-shrink:0}
 #findbar{border:1px solid var(--line);border-radius:10px;padding:0 10px 0 14px;margin:-10px 0 20px;gap:10px}
 #findbar:focus-within{border-color:var(--quiet)}
 #query{border:0;outline:0;background:transparent;color:var(--ink);font:inherit;flex:1;min-width:0}
