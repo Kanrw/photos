@@ -9,10 +9,10 @@
   <link rel="icon" type="image/png" sizes="32x32" href="./frame-32.png">
   <link rel="icon" type="image/svg+xml" sizes="any" href="./frame.svg">
   <link rel="canonical" href="https://kanrw.github.io/photos/">
-  <link rel="stylesheet" href="style.css?v=6">
+  <link rel="stylesheet" href="style.css?v=7">
   <script>try{document.documentElement.dataset.theme=localStorage.getItem('kanrw-theme')||'light'}catch{}</script>
   <script src="photos.js?v=141053489104174" defer></script>
-  <script src="gallery.js?v=6" defer></script>
+  <script src="gallery.js?v=7" defer></script>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="symbols">
@@ -25,6 +25,9 @@
     <symbol id="magnifier" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m15.6 15.6 5.6 5.6"/></symbol>
     <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
     <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+    <symbol id="camera" viewBox="0 0 24 24"><path d="M4 6h3l2-3h6l2 3h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4"/></symbol>
+    <symbol id="aperture" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m14.3 8 5.5 10M9.7 8H21M7.4 12l5.7-10m-3.4 14L4 6m10.3 10H3m13.6-4L11 22"/></symbol>
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6M3 3l6 6m6 0 6-6m0 18-6-6m-6 0-6 6"/></symbol>
   </svg>
   <header>
     <h1><a class="brand" href="./" aria-label="Kanrw Photos" title="Kanrw Photos">kanrw.github.io</a></h1>
@@ -58,20 +61,15 @@
     </div>
     <div id="selection" hidden><button id="reset" title="Clear filters"><span></span><svg><use href="#close"/></svg></button></div>
     <section id="gallery" aria-label="Photos"></section>
+    <section id="viewer" aria-label="Photo detail" hidden></section>
     <noscript>Please enable JavaScript to view the photographs.</noscript>
   </main>
   <footer><small>© Kanrw Photos</small><button id="theme" aria-label="Dark mode" title="Dark mode" aria-pressed="false"><svg><use href="#moon"/></svg></button><button id="top">Back to top <svg><use href="#arrow"/></svg></button></footer>
-  <dialog id="viewer" aria-labelledby="current-title">
-    <div class="viewer-bar">
-      <span id="position" aria-live="polite"></span>
-      <button id="dismiss" aria-label="Close photo" autofocus><svg><use href="#close"/></svg></button>
-    </div>
-    <div class="stage">
-      <button id="previous" aria-label="Previous photo"><svg><use href="#arrow"/></svg></button>
-      <div class="frame"></div>
-      <button id="next" aria-label="Next photo"><svg><use href="#arrow"/></svg></button>
-    </div>
-    <div id="info" aria-live="polite"></div>
+  <dialog id="zoom" aria-label="Enlarged photo">
+    <button id="dismiss" aria-label="Close enlarged photo" autofocus><svg><use href="#close"/></svg></button>
+    <button id="zoom-prev" aria-label="Previous photo"><svg><use href="#arrow"/></svg></button>
+    <img alt="">
+    <button id="zoom-next" aria-label="Next photo"><svg><use href="#arrow"/></svg></button>
   </dialog>
 </body>
 </html>
